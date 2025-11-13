@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.orgMember.mapper.OrganizationMemberMapper">
+
+    <!-- 查询我的活动列表，关联活动表获取活动详情 -->
+    <resultMap id="ActivityParticipantWithActivityMap" type="org.jeecg.modules.activity.entity.ActivityParticipant">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="activity_id" property="activityId"/>
+        <result column="status" property="status"/>
+        <result column="service_hours" property="serviceHours"/>
+        <result column="points" property="points"/>
+        <result column="checkin_time" property="checkinTime"/>
+        <result column="checkout_time" property="checkoutTime"/>
+        <!-- 关联活动信息 -->
+        <association property="activity" javaType="org.jeecg.modules.activity.entity.Activity">
+            <id column="activity_id" property="id"/>
+            <result column="activity_name" property="activityName"/>
+            <result column="description" property="description"/>
+            <result column="location" property="location"/>
+            <result column="start_time" property="startTime"/>
+            <result column="end_time" property="endTime"/>
+            <result column="max_participants" property="maxParticipants"/>
+            <result column="current_participants" property="currentParticipants"/>
+            <result column="organization_id" property="organizationId"/>
+        </association>
+    </resultMap>
+
+    <!-- 查询我的活动列表 SQL -->
+    <select id="listMyActivities" resultMap="ActivityParticipantWithActivityMap">
+        SELECT 
+            ap.*,
+            a.activity_name,
+            a.description,
+            a.location,
+            a.start_time,
+            a.end_time,
+            a.max_participants,
+            a.current_participants,
+            a.organization_id
+        FROM activity_participant ap
+        LEFT JOIN activity a ON ap.activity_id = a.id
+        ${ew.customSqlSegment}
+    </select>
+
+</mapper>
